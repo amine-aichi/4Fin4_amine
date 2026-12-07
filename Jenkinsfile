@@ -35,6 +35,15 @@ pipeline {
                 }
             }
         }
+        stage('SonarQube') {
+            steps {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    dir('backend') {
+                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=4Fin4_amine -Dsonar.projectName=4Fin4_amine -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SONAR_TOKEN'
+                    }
+                }
+            }
+        }
         stage('Docker Build') {
             steps {
                 sh 'docker build -t $IMAGE:$BUILD_NUMBER -t $IMAGE:latest backend'
