@@ -58,5 +58,17 @@ pipeline {
                 }
             }
         }
+        stage('Deploy') {
+            steps {
+                sh 'docker compose -p gestionprojets up -d --build'
+                sh '''
+for i in $(seq 1 24); do
+  if curl -sf http://localhost:8082/entreprise/all; then echo; exit 0; fi
+  sleep 5
+done
+exit 1
+'''
+            }
+        }
     }
 }
